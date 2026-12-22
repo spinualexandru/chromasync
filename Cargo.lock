@@ -129,7 +129,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "chromasync"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -147,7 +147,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-color"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "chromasync-types",
  "palette",
@@ -157,7 +157,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-core"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "chromasync-color",
  "chromasync-extract",
@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-docs"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "chromasync",
@@ -186,7 +186,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-extract"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "image",
  "palette",
@@ -195,7 +195,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-mcp"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "chromasync-core",
  "chromasync-types",
@@ -212,7 +212,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-renderers"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "chromasync-color",
  "chromasync-template",
@@ -225,7 +225,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-template"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "chromasync-color",
  "chromasync-types",
@@ -237,7 +237,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-types"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "directories",
  "serde",
@@ -245,7 +245,7 @@ dependencies = [
 
 [[package]]
 name = "chromasync-wasm"
-version = "0.6.3"
+version = "0.7.0"
 dependencies = [
  "chromasync-color",
  "chromasync-core",
