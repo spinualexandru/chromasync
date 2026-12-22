@@ -1,0 +1,27 @@
+{
+  "schemes": [
+    {
+      "name": "Chromasync",
+      "background": "#0F1115",
+      "foreground": "#F5F7FA",
+      "cursorColor": "#4ECDC4",
+      "selectionBackground": "#1F5F66",
+      "black": "#161B22",
+      "red": "#E76F51",
+      "green": "#57CC99",
+      "yellow": "#F4A261",
+      "blue": "#7CC6FF",
+      "purple": "#4ECDC4",
+      "cyan": "#68D8D1",
+      "white": "#B4BEC9",
+      "brightBlack": "#B4BEC9",
+      "brightRed": "#E76F51",
+      "brightGreen": "#57CC99",
+      "brightYellow": "#F4A261",
+      "brightBlue": "#7CC6FF",
+      "brightPurple": "#2FB6AE",
+      "brightCyan": "#68D8D1",
+      "brightWhite": "#F5F7FA"
+    }
+  ]
+}

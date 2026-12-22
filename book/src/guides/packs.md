@@ -77,6 +77,8 @@ There is no install command — drop the pack directory into one of the search l
 | `~/.local/share/chromasync/packs/` | System-distributed packs |
 | `.chromasync/packs/` | Project-local packs (relative to working directory) |
 
+The first two are the Linux locations; see [Windows](windows.md#where-files-live) for the Windows ones.
+
 All three locations are scanned on every run. A pack with the same name must not appear in multiple locations.
 
 ## Using pack templates and targets

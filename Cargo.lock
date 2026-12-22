@@ -161,6 +161,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "toml",
+ "windows-sys",
 ]
 
 [[package]]
@@ -182,7 +183,6 @@ dependencies = [
  "chromasync-renderers",
  "chromasync-template",
  "chromasync-types",
- "directories",
  "serde",
  "tempfile",
  "thiserror",
@@ -236,7 +236,6 @@ dependencies = [
  "chromasync-color",
  "chromasync-template",
  "chromasync-types",
- "directories",
  "serde",
  "serde_json",
  "thiserror",
@@ -249,7 +248,6 @@ version = "0.6.3"
 dependencies = [
  "chromasync-color",
  "chromasync-types",
- "directories",
  "serde",
  "serde_json",
  "thiserror",
@@ -260,6 +258,7 @@ dependencies = [
 name = "chromasync-types"
 version = "0.6.3"
 dependencies = [
+ "directories",
  "serde",
 ]
 

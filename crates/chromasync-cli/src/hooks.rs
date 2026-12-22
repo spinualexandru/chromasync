@@ -210,6 +210,9 @@ fn run_hook(
     let stdout = output.try_clone().map_err(FailureReason::Spawn)?;
     let stderr = output.try_clone().map_err(FailureReason::Spawn)?;
 
+    #[cfg(windows)]
+    keep_own_stdio_from_children();
+
     let status = shell_command(hook.command)
         .current_dir(context.config_dir)
         .stdin(Stdio::null())
@@ -236,6 +239,28 @@ fn run_hook(
         Ok(())
     } else {
         Err(FailureReason::Exited(status))
+    }
+}
+
+/// Stop child processes from inheriting chromasync's own stdio handles.
+///
+/// Windows passes every inheritable handle to a child, not only the three
+/// chosen as its stdio, and the handles a caller gave chromasync are
+/// inheritable. Without this, a process backgrounded by a hook would hold the
+/// caller's pipes open. Best effort: a missing or closed handle needs no change.
+#[cfg(windows)]
+fn keep_own_stdio_from_children() {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation};
+
+    for handle in [
+        io::stdin().as_raw_handle(),
+        io::stdout().as_raw_handle(),
+        io::stderr().as_raw_handle(),
+    ] {
+        // SAFETY: this only changes a flag on a handle this process owns, and
+        // the call reports an error for a null or invalid handle.
+        unsafe { SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0) };
     }
 }
 

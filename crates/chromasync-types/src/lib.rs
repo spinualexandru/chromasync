@@ -1,3 +1,5 @@
+pub mod dirs;
+
 use std::{collections::BTreeMap, fmt, path::PathBuf, str::FromStr};
 
 use serde::{Deserialize, Serialize};
@@ -145,6 +147,7 @@ pub enum RenderTarget {
     Neovim,
     Steam,
     Vim,
+    WindowsTerminal,
 }
 
 impl RenderTarget {
@@ -184,6 +187,7 @@ impl RenderTarget {
             Self::Neovim => "neovim",
             Self::Steam => "steam",
             Self::Vim => "vim",
+            Self::WindowsTerminal => "windows-terminal",
         }
     }
 
@@ -216,6 +220,7 @@ impl RenderTarget {
             Self::Neovim => "chromasync.lua",
             Self::Steam => "skin.json",
             Self::Vim => "chromasync.vim",
+            Self::WindowsTerminal => "chromasync.json",
         }
     }
 }

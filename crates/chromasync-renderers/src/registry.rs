@@ -10,7 +10,6 @@ use chromasync_types::{
     ChromaStrategy, GeneratedArtifact, GenerationContext, SemanticTokenName, SemanticTokens,
     ThemePack,
 };
-use directories::ProjectDirs;
 use serde::Deserialize;
 
 use crate::{
@@ -535,8 +534,7 @@ impl ArtifactGenerator for CompiledTarget {
 }
 
 pub fn user_targets_dir() -> Option<PathBuf> {
-    ProjectDirs::from("io", "chromasync", "chromasync")
-        .map(|dirs| dirs.config_dir().join("targets"))
+    chromasync_types::dirs::user_config_dir().map(|dir| dir.join("targets"))
 }
 
 fn targets_from_dir(path: &Path, user_config: bool) -> Result<Vec<LoadedTarget>, RendererError> {
@@ -1212,6 +1210,6 @@ fn looks_like_path(value: &str) -> bool {
     let path = Path::new(value);
 
     path.is_absolute()
-        || value.contains(std::path::MAIN_SEPARATOR)
+        || value.contains(std::path::is_separator)
         || path.extension().and_then(|extension| extension.to_str()) == Some("toml")
 }

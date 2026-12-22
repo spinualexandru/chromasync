@@ -67,6 +67,7 @@ fn generate_book(check: bool) -> Result<()> {
         ("guides/preview.md", "Preview"),
         ("guides/tokens.md", "Tokens"),
         ("guides/mcp.md", "MCP Server"),
+        ("guides/windows.md", "Windows"),
     ];
 
     for (relative_path, title) in feature_guides {
@@ -101,6 +102,7 @@ fn render_summary() -> String {
          - [Preview](guides/preview.md)\n\
          - [Tokens](guides/tokens.md)\n\
          - [MCP Server](guides/mcp.md)\n\
+         - [Windows](guides/windows.md)\n\
          \n\
          # Reference\n\
          \n\

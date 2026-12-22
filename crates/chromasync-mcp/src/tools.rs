@@ -407,7 +407,7 @@ fn resolve_path(base_dir: &Path, path: &Path) -> PathBuf {
 fn resolve_reference(base_dir: &Path, value: &str) -> String {
     let path = Path::new(value);
     if path.is_absolute()
-        || value.contains(std::path::MAIN_SEPARATOR)
+        || value.contains(std::path::is_separator)
         || path.extension().and_then(|e| e.to_str()) == Some("toml")
     {
         resolve_path(base_dir, path).display().to_string()

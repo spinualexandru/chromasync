@@ -76,6 +76,28 @@ jobs:
       - name: Build mdBook
         run: mdbook build
 
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Run tests
+        run: cargo test --workspace
+
+      - name: Verify release build
+        run: cargo build --release -p chromasync
+
   docs-issue:
     name: Report outdated docs
     needs: rust

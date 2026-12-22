@@ -4,6 +4,8 @@ The `sync` command runs a named profile from `~/.config/chromasync/config.toml`.
 It is intended for repeatable desktop theming setups where the seed, template,
 mode, targets, and output directories should live in one config file.
 
+On Windows, the config location and shell differ; see [Windows](windows.md).
+
 ## Basic usage
 
 ```bash
@@ -106,6 +108,8 @@ gsettings get org.gnome.desktop.interface color-scheme
 `prefer-light` maps to light mode and `prefer-dark` maps to dark mode. If the
 desktop preference cannot be inferred, Chromasync uses dark mode.
 
+On Windows it reads the default app mode from the system settings instead.
+
 ## Target Output Directories
 
 `sync` uses the same `[[targets]]` output mapping as `generate`, `wallpaper`, and
@@ -200,7 +204,7 @@ checks and the hooks.
 ### How hooks run
 
 - Hooks run in the order they appear in `config.toml`, one at a time.
-- Commands run with `sh -c` (`cmd /C` on Windows), not your login shell, so
+- Commands run with `sh -c` ([`cmd` on Windows](windows.md#hooks)), not your login shell, so
   fish or zsh-only syntax does not work. Call `fish -c '...'` explicitly if you
   need it.
 - The working directory is the directory containing `config.toml`.

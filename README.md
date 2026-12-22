@@ -16,6 +16,12 @@ Or build from source:
 cargo build --release -p chromasync
 ```
 
+Chromasync runs on Linux and Windows. Prebuilt binaries for both are attached to
+each [release](https://github.com/spinualexandru/chromasync/releases). The paths
+below are for Linux; see the
+[Windows guide](https://github.com/spinualexandru/chromasync/blob/main/book/src/guides/windows.md)
+for the Windows locations and hook differences.
+
 ## Usage
 
 ```bash
@@ -91,7 +97,7 @@ chromasync sync --no-hooks   # skips [[hooks]] for this run
 `mode = "auto"` follows the desktop color-scheme when it can be detected, and
 falls back to dark mode.
 
-Hooks run under `sh -c` after `chromasync sync` has written every artifact, in
+Hooks run under `sh -c` (`cmd` on Windows) after `chromasync sync` has written every artifact, in
 config order. `targets:done` and `target:<name>:done` fire on every successful
 sync; `targets:changed` and `target:<name>:changed` fire only when an artifact's
 content differed and was written (identical files are left untouched), which
@@ -131,7 +137,7 @@ chromasync sync
 
 | Templates                                         | Targets |
 | ------------------------------------------------- | ------- |
-| `minimal`, `brutalist`, `terminal`, `materialish` | `alacritty`, `chromium`, `claude`, `codex`, `ghostty`, `google-chrome`, `gtk3`, `gtk4`, `helium-browser`, `herdr`, `hyprland`, `hyprland-lua`, `hyprtoolkit`, `kcolorscheme`, `kitty`, `kvantum`, `limine`, `micro`, `neovim`, `qt5`, `qt6`, `steam`, `vim`, `vscode`, `vscode-insiders`, `zed` |
+| `minimal`, `brutalist`, `terminal`, `materialish` | `alacritty`, `chromium`, `claude`, `codex`, `ghostty`, `google-chrome`, `gtk3`, `gtk4`, `helium-browser`, `herdr`, `hyprland`, `hyprland-lua`, `hyprtoolkit`, `kcolorscheme`, `kitty`, `kvantum`, `limine`, `micro`, `neovim`, `qt5`, `qt6`, `steam`, `vim`, `vscode`, `vscode-insiders`, `windows-terminal`, `zed` |
 
 Additional targets (generic GTK, CSS, Waybar, Foot, Editor) are
 available as declarative TOML specs under

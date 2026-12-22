@@ -4,8 +4,10 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use chromasync_types::ThemePack;
-use directories::ProjectDirs;
+use chromasync_types::{
+    ThemePack,
+    dirs::{user_config_dir, user_data_dir},
+};
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -148,12 +150,11 @@ struct RawPackAssets {
 }
 
 pub fn pack_search_roots() -> Vec<PathBuf> {
-    let mut roots = Vec::new();
-
-    if let Some(dirs) = ProjectDirs::from("io", "chromasync", "chromasync") {
-        roots.push(dirs.config_dir().join("packs"));
-        roots.push(dirs.data_local_dir().join("packs"));
-    }
+    let mut roots = [user_config_dir(), user_data_dir()]
+        .into_iter()
+        .flatten()
+        .map(|dir| dir.join("packs"))
+        .collect::<Vec<_>>();
 
     if let Ok(current_dir) = std::env::current_dir() {
         roots.push(current_dir.join(".chromasync").join("packs"));

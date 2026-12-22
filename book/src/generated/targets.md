@@ -29,4 +29,5 @@
 | `vim` | `chromasync.vim` |
 | `vscode` | `package.json` |
 | `vscode-insiders` | `package.json` |
+| `windows-terminal` | `chromasync.json` |
 | `zed` | `chromasync.json` |
