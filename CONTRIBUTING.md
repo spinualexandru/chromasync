@@ -6,9 +6,7 @@ Chromasync is a Rust workspace for generating theme artifacts from seed colors o
 
 ## Before You Start
 
-Pull requests from first-time or otherwise unvouched contributors are automatically closed until a maintainer vouches for the author.
-
-If you are not yet vouched, open an issue first and describe the change you want to make. A maintainer can comment `vouch`, `vouch @user`, `lgtm`, or `lgtm @user` on the issue or PR to add you to the trusted contributor list in `.github/VOUCHED.td`.
+For larger changes, open an issue first and describe what you want to change, so the approach can be agreed before you write the code.
 
 ## Development Setup
 

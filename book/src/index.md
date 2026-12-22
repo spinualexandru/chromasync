@@ -193,10 +193,6 @@ for the typed JavaScript API and browser example.
 
 ## Contributing
 
-Pull requests from first-time or otherwise unvouched contributors are automatically closed until a maintainer vouches for the author. This is in place to reduce spammy or low-signal PRs.
-
-If you want to contribute and are not yet vouched, open an issue describing the change you want to make or the area you want to work on. A maintainer can then comment `vouch`, `vouch @user`, `lgtm`, or `lgtm @user` on the issue or PR to add you to the trusted contributor list.
-
-Maintainers can also comment `unvouch` or `denounce` to remove trust or explicitly block an account when needed. The trust list lives in `.github/VOUCHED.td`.
+Contributions are welcome. See [CONTRIBUTING.md](https://github.com/spinualexandru/chromasync/blob/main/CONTRIBUTING.md) for setup, checks, and pull request notes. For larger changes, open an issue first to discuss the approach.
 
 See the [Packaging guide](packaging.md) for release and packaging details.
