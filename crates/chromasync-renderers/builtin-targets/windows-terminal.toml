@@ -1,0 +1,35 @@
+#:schema ../../../schemas/target.json
+name = "windows-terminal"
+description = "Windows Terminal color scheme, loaded as a JSON fragment extension."
+
+[[artifacts]]
+file_name = "chromasync.json"
+template = '''
+{
+  "schemes": [
+    {
+      "name": "Chromasync",
+      "background": "{{tokens.bg}}",
+      "foreground": "{{tokens.text}}",
+      "cursorColor": "{{tokens.accent}}",
+      "selectionBackground": "{{tokens.selection}}",
+      "black": "{{tokens.bg_secondary}}",
+      "red": "{{tokens.error}}",
+      "green": "{{tokens.success}}",
+      "yellow": "{{tokens.warning}}",
+      "blue": "{{tokens.link}}",
+      "purple": "{{tokens.accent}}",
+      "cyan": "{{tokens.accent_hover}}",
+      "white": "{{tokens.text_muted}}",
+      "brightBlack": "{{tokens.text_muted}}",
+      "brightRed": "{{tokens.error}}",
+      "brightGreen": "{{tokens.success}}",
+      "brightYellow": "{{tokens.warning}}",
+      "brightBlue": "{{tokens.link}}",
+      "brightPurple": "{{tokens.accent_active}}",
+      "brightCyan": "{{tokens.accent_hover}}",
+      "brightWhite": "{{tokens.text}}"
+    }
+  ]
+}
+'''

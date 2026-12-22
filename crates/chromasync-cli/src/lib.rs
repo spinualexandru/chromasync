@@ -749,8 +749,13 @@ fn fetch_sync_profile_image(
 pub(crate) fn shell_command(command_line: &str) -> ProcessCommand {
     #[cfg(windows)]
     {
+        use std::os::windows::process::CommandExt;
+
+        // cmd.exe does not understand the `\"` escapes `args` would produce.
+        // With /S it strips exactly the outer quotes added here and runs the
+        // rest verbatim. /D skips any AutoRun commands from the registry.
         let mut command = ProcessCommand::new("cmd");
-        command.args(["/C", command_line]);
+        command.raw_arg(format!("/D /S /C \"{command_line}\""));
         command
     }
 
@@ -770,6 +775,45 @@ fn resolve_sync_mode(mode: chromasync_core::SyncMode) -> ThemeMode {
     }
 }
 
+#[cfg(windows)]
+fn detect_desktop_theme_mode() -> ThemeMode {
+    let output = ProcessCommand::new("reg")
+        .args([
+            "query",
+            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+            "/v",
+            "AppsUseLightTheme",
+        ])
+        .output();
+
+    match output {
+        Ok(output) if output.status.success() => {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            desktop_mode_from_reg_output(&stdout).unwrap_or(ThemeMode::Dark)
+        }
+        _ => ThemeMode::Dark,
+    }
+}
+
+/// Parse `reg query` output, whose value line looks like
+/// `    AppsUseLightTheme    REG_DWORD    0x0`.
+#[cfg(any(windows, test))]
+fn desktop_mode_from_reg_output(output: &str) -> Option<ThemeMode> {
+    let value = output.lines().find_map(|line| {
+        let mut fields = line.split_whitespace();
+        (fields.next() == Some("AppsUseLightTheme") && fields.next() == Some("REG_DWORD"))
+            .then(|| fields.next())
+            .flatten()
+    })?;
+
+    match value {
+        "0x0" => Some(ThemeMode::Dark),
+        "0x1" => Some(ThemeMode::Light),
+        _ => None,
+    }
+}
+
+#[cfg(not(windows))]
 fn detect_desktop_theme_mode() -> ThemeMode {
     let output = ProcessCommand::new("gsettings")
         .args(["get", "org.gnome.desktop.interface", "color-scheme"])
@@ -784,6 +828,7 @@ fn detect_desktop_theme_mode() -> ThemeMode {
     }
 }
 
+#[cfg(any(not(windows), test))]
 fn desktop_mode_from_gsettings_output(output: &str) -> Option<ThemeMode> {
     let value = output
         .trim()
@@ -851,7 +896,7 @@ fn looks_like_path(value: &str) -> bool {
     let path = Path::new(value);
 
     path.is_absolute()
-        || value.contains(std::path::MAIN_SEPARATOR)
+        || value.contains(std::path::is_separator)
         || path.extension().and_then(|extension| extension.to_str()) == Some("toml")
 }
 
@@ -1018,7 +1063,50 @@ fn run_target_install(args: TargetInstallArgs) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ThemeMode, desktop_mode_from_gsettings_output};
+    use super::{ThemeMode, desktop_mode_from_gsettings_output, desktop_mode_from_reg_output};
+
+    #[test]
+    fn reg_query_output_maps_to_theme_mode() {
+        let output = |value: &str| {
+            format!(
+                "\r\nHKEY_CURRENT_USER\\Software\\Themes\\Personalize\r\n    \
+                 AppsUseLightTheme    REG_DWORD    {value}\r\n\r\n"
+            )
+        };
+
+        assert_eq!(
+            desktop_mode_from_reg_output(&output("0x0")),
+            Some(ThemeMode::Dark)
+        );
+        assert_eq!(
+            desktop_mode_from_reg_output(&output("0x1")),
+            Some(ThemeMode::Light)
+        );
+        assert_eq!(desktop_mode_from_reg_output(&output("0x2")), None);
+        assert_eq!(desktop_mode_from_reg_output(""), None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn shell_command_passes_quotes_to_cmd_verbatim() {
+        let dir = tempfile::Builder::new()
+            .prefix("chromasync shell ")
+            .tempdir()
+            .expect("temp dir should be created");
+        let script = dir.path().join("show args.cmd");
+        std::fs::write(&script, "@echo [%~1][%~2]\r\n").expect("script should be written");
+
+        let output = super::shell_command(&format!("\"{}\" \"a b\" c", script.display()))
+            .output()
+            .expect("cmd should run");
+
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).trim(),
+            "[a b][c]",
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
 
     #[test]
     fn gsettings_prefer_light_maps_to_light_mode() {

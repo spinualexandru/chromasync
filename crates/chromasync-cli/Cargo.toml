@@ -21,14 +21,17 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow.workspace = true
-chromasync-core = { version = "0.6.3", path = "../chromasync-core" }
-chromasync-types = { version = "0.6.3", path = "../chromasync-types" }
+chromasync-core = { version = "0.7.0", path = "../chromasync-core" }
+chromasync-types = { version = "0.7.0", path = "../chromasync-types" }
 clap.workspace = true
 clap_complete = { workspace = true }
 serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 toml.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
 
 [dev-dependencies]
 assert_cmd.workspace = true

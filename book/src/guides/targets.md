@@ -48,6 +48,7 @@ Chromasync ships with built-in targets compiled into the binary:
 | `vim` | `chromasync.vim` | Vim true-color colorscheme and terminal palette |
 | `vscode` | `package.json`, `chromasync-color-theme.json` | Visual Studio Code theme extension |
 | `vscode-insiders` | `package.json`, `chromasync-color-theme.json` | Visual Studio Code Insiders theme extension |
+| `windows-terminal` | `chromasync.json` | Windows Terminal color scheme (JSON fragment) |
 | `zed` | `chromasync.json` | Zed editor theme |
 
 Use them by name:
@@ -183,6 +184,42 @@ spell indicators, diffs, and all 16 terminal colors. Neovim additionally maps
 Tree-sitter captures, LSP groups, and diagnostics. Run `:colorscheme chromasync`
 again after regenerating. See [Vim's colorscheme reference](https://vimhelp.org/syntax.txt.html#color-schemes)
 and [Neovim's highlighting API](https://neovim.io/doc/user/api/#nvim_set_hl()).
+
+#### Windows Terminal
+
+Generate `--targets windows-terminal` into
+`~/AppData/Local/Microsoft/Windows Terminal/Fragments/chromasync`. Terminal picks
+up color schemes from that folder without any change to its `settings.json`:
+
+```toml
+[[targets]]
+name = "windows-terminal"
+output_dir = "~/AppData/Local/Microsoft/Windows Terminal/Fragments/chromasync"
+overwrite = true
+```
+
+Restart Terminal, then choose **Chromasync** once under **Settings → Defaults →
+Appearance → Color scheme**, or for a single profile. Later syncs keep the same
+scheme name, so the choice sticks.
+
+Terminal rereads fragments only when it starts or when its `settings.json` is
+modified. To recolor open windows, let a hook update that file's timestamp,
+which leaves its content alone:
+
+```toml
+[[hooks]]
+name = "reload-windows-terminal"
+on = "target:windows-terminal:changed"
+command = '''powershell -NoProfile -Command "(Get-Item $env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json).LastWriteTime = Get-Date"'''
+```
+
+That path is for the regular Microsoft Store or preinstalled version. For
+Terminal Preview, use `Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe`; other
+installs keep the file in `$env:LOCALAPPDATA\Microsoft\Windows Terminal`.
+
+The target sets the text area, cursor, selection, and 16-color palette. Fragments
+cannot carry tab bar or window themes, so those keep their own colors. See
+Microsoft's [fragment extension documentation](https://learn.microsoft.com/en-us/windows/terminal/json-fragment-extensions).
 
 #### Limine
 

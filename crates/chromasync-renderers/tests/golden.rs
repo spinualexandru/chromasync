@@ -262,6 +262,7 @@ fn built_in_targets_render_to_generated_artifacts() {
             ("vscode", "chromasync-color-theme.json"),
             ("vscode-insiders", "package.json"),
             ("vscode-insiders", "chromasync-color-theme.json"),
+            ("windows-terminal", "chromasync.json"),
             ("zed", "chromasync.json"),
         ]
     );
@@ -421,6 +422,7 @@ fn additional_built_in_targets_match_golden_files() {
         "neovim",
         "steam",
         "vim",
+        "windows-terminal",
     ] {
         let artifacts = registry
             .generate(&[name.to_owned()], &sample_tokens(), &sample_context())

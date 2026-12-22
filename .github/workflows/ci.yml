@@ -7,9 +7,6 @@ on:
 permissions:
   contents: read
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   rust:
     runs-on: ubuntu-latest
@@ -18,7 +15,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Test release automation
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
@@ -49,7 +46,7 @@ jobs:
         run: rustup target add wasm32-unknown-unknown
 
       - name: Install wasm-pack
-        run: cargo install wasm-pack --version 0.15.0 --locked
+        run: cargo install wasm-pack --version 0.15.2 --locked
 
       - name: Verify WebAssembly library
         run: >-
@@ -62,7 +59,7 @@ jobs:
         run: cargo build --release -p chromasync
 
       - name: Install mdBook
-        run: cargo install mdbook --version 0.5.2 --locked
+        run: cargo install mdbook --version 0.5.4 --locked
 
       - name: Verify generated docs are up to date
         id: docs-check
@@ -75,6 +72,28 @@ jobs:
 
       - name: Build mdBook
         run: mdbook build
+
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Run tests
+        run: cargo test --workspace
+
+      - name: Verify release build
+        run: cargo build --release -p chromasync
 
   docs-issue:
     name: Report outdated docs

@@ -13,7 +13,6 @@ use chromasync_types::{
     ContrastStrategy, GeneratedPalette, HexColor, PaletteFamilyName, SemanticTokenName,
     SemanticTokens, TemplateDefinition, TemplateTokenRule, ThemeMode, ThemePack,
 };
-use directories::ProjectDirs;
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -206,8 +205,7 @@ pub fn built_in_templates() -> Result<Vec<ListedTemplate>, TemplateError> {
 }
 
 pub fn user_templates_dir() -> Option<PathBuf> {
-    ProjectDirs::from("io", "chromasync", "chromasync")
-        .map(|dirs| dirs.config_dir().join("templates"))
+    chromasync_types::dirs::user_config_dir().map(|dir| dir.join("templates"))
 }
 
 pub fn template_from_file(path: &Path, user_config: bool) -> Result<ListedTemplate, TemplateError> {
@@ -680,7 +678,7 @@ fn looks_like_path(value: &str) -> bool {
     let path = Path::new(value);
 
     path.is_absolute()
-        || value.contains(std::path::MAIN_SEPARATOR)
+        || value.contains(std::path::is_separator)
         || path.extension().and_then(|extension| extension.to_str()) == Some("toml")
 }
 

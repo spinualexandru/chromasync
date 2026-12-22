@@ -9,9 +9,8 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
-chromasync-color = { version = "0.6.3", path = "../chromasync-color" }
-chromasync-types = { version = "0.6.3", path = "../chromasync-types" }
-directories.workspace = true
+chromasync-color = { version = "0.7.0", path = "../chromasync-color" }
+chromasync-types = { version = "0.7.0", path = "../chromasync-types" }
 serde.workspace = true
 thiserror.workspace = true
 toml.workspace = true

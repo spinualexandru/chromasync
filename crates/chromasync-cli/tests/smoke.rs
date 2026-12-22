@@ -99,6 +99,9 @@ fn targets_lists_built_in_renderers() {
         .stdout(predicate::str::contains("neovim\tbuilt-in\tneovim"))
         .stdout(predicate::str::contains("steam\tbuilt-in\tsteam"))
         .stdout(predicate::str::contains("vim\tbuilt-in\tvim"))
+        .stdout(predicate::str::contains(
+            "windows-terminal\tbuilt-in\twindows-terminal",
+        ))
         .stdout(predicate::str::contains("css").not())
         .stdout(predicate::str::contains("foot").not())
         .stdout(predicate::str::contains("waybar").not())
@@ -369,12 +372,12 @@ targets = ["ghostty", "kitty"]
 
 [[targets]]
 name = "ghostty"
-output_dir = "{}"
+output_dir = '{}'
 overwrite = false
 
 [[targets]]
 name = "kitty"
-output_dir = "{}"
+output_dir = '{}'
 overwrite = false
 "##,
             ghostty_out.display(),
@@ -453,7 +456,7 @@ targets = ["sync_probe"]
 
 [[targets]]
 name = "sync_probe"
-output_dir = "{}"
+output_dir = '{}'
 source = "targets/sync_probe.toml"
 overwrite = true
 "##,
@@ -513,7 +516,7 @@ targets = ["sync_probe"]
 
 [[targets]]
 name = "sync_probe"
-output_dir = "{}"
+output_dir = '{}'
 source = "targets/sync_probe.toml"
 overwrite = true
 "##,
@@ -547,14 +550,14 @@ fn sync_profile_fetches_wallpaper_image_from_command() {
             r#"
 [[configs]]
 name = "default"
-image_fetch_command = "printf '%s\n' '{}'"
+image_fetch_command = 'echo {}'
 template = "terminal"
 mode = "dark"
 targets = ["kitty"]
 
 [[targets]]
 name = "kitty"
-output_dir = "{}"
+output_dir = '{}'
 overwrite = true
 "#,
             wallpaper.display(),
@@ -598,22 +601,22 @@ seed = "#4ecdc4"
 template = "terminal"
 mode = "dark"
 targets = ["hyprland-lua", "kitty"]
-output_dir = "{}"
+output_dir = '{}'
 
 [[hooks]]
 name = "all-targets"
 on = "targets:done"
-command = "printf all > all-hook.txt"
+command = "echo all> all-hook.txt"
 
 [[hooks]]
 name = "hyprland-lua-target"
 on = ["target:hyprland-lua:done"]
-command = "printf target > target-hook.txt"
+command = "echo target> target-hook.txt"
 
 [[hooks]]
 name = "missing-target"
 on = "target:ghostty:done"
-command = "printf missing > missing-hook.txt"
+command = "echo missing> missing-hook.txt"
 "##,
             output_dir.display(),
         ),
@@ -630,12 +633,12 @@ command = "printf missing > missing-hook.txt"
         "sync should write the hyprland-lua artifact before hooks run"
     );
     assert_eq!(
-        fs::read_to_string(config_root.join("all-hook.txt")).expect("all hook should run"),
-        "all"
+        read_hook_file(&config_root.join("all-hook.txt")).as_deref(),
+        Some("all")
     );
     assert_eq!(
-        fs::read_to_string(config_root.join("target-hook.txt")).expect("target hook should run"),
-        "target"
+        read_hook_file(&config_root.join("target-hook.txt")).as_deref(),
+        Some("target")
     );
     assert!(
         !config_root.join("missing-hook.txt").exists(),
@@ -663,7 +666,7 @@ seed = "#4ecdc4"
 template = "terminal"
 mode = "dark"
 targets = ["kitty"]
-output_dir = "{}"
+output_dir = '{}'
 
 [[configs]]
 name = "personalGreen"
@@ -671,19 +674,19 @@ seed = "#00ff00"
 template = "terminal"
 mode = "dark"
 targets = ["kitty"]
-output_dir = "{}"
+output_dir = '{}'
 
 [[hooks]]
 name = "default-only"
 filters = ["config:default"]
 on = "targets:done"
-command = "printf default > default-hook.txt"
+command = "echo default> default-hook.txt"
 
 [[hooks]]
 name = "personal-only"
 filters = ["config:personalGreen"]
 on = "targets:done"
-command = "printf personal > personal-hook.txt"
+command = "echo personal> personal-hook.txt"
 "##,
             default_output.display(),
             personal_output.display(),
@@ -705,9 +708,8 @@ command = "printf personal > personal-hook.txt"
         "default profile hook should not run for personalGreen"
     );
     assert_eq!(
-        fs::read_to_string(config_root.join("personal-hook.txt"))
-            .expect("personal profile hook should run"),
-        "personal"
+        read_hook_file(&config_root.join("personal-hook.txt")).as_deref(),
+        Some("personal")
     );
 
     fs::remove_dir_all(workspace).expect("workspace should be removed");
@@ -730,12 +732,12 @@ seed = "#4ecdc4"
 template = "terminal"
 mode = "dark"
 targets = ["kitty"]
-output_dir = "{}"
+output_dir = '{}'
 
 [[hooks]]
 name = "reload"
 on = "targets:done"
-command = "printf hook-failed >&2; exit 7"
+command = "echo hook-failed>&2 && exit 7"
 "##,
             output_dir.display(),
         ),
@@ -789,7 +791,7 @@ seed = "#4ecdc4"
 template = "terminal"
 mode = "dark"
 targets = ["kitty"]
-output_dir = "{}"
+output_dir = '{}'
 force = {force}
 {extra}"##,
                 output_dir.display(),
@@ -812,8 +814,16 @@ force = {force}
 
     /// Read a file a hook wrote into the config directory.
     fn hook_file(&self, name: &str) -> Option<String> {
-        fs::read_to_string(self.config_root.join(name)).ok()
+        read_hook_file(&self.config_root.join(name))
     }
+}
+
+/// Read a file written by hooks using `echo`, the one command `sh` and `cmd`
+/// share, without the line endings `echo` adds.
+fn read_hook_file(path: &Path) -> Option<String> {
+    fs::read_to_string(path)
+        .ok()
+        .map(|content| content.lines().collect())
 }
 
 impl Drop for SyncFixture {
@@ -830,7 +840,7 @@ fn sync_hook_with_several_matching_events_runs_once() {
 [[hooks]]
 name = "once"
 on = ["targets:done", "targets:changed", "target:kitty:done"]
-command = "printf x >> count.txt"
+command = "echo x>> count.txt"
 "#,
     );
 
@@ -847,23 +857,23 @@ fn sync_runs_hooks_in_config_order() {
 [[hooks]]
 name = "first"
 on = "targets:done"
-command = "printf 1 >> order.txt"
+command = "echo a>> order.txt"
 
 [[hooks]]
 name = "second"
 on = "target:kitty:done"
-command = "printf 2 >> order.txt"
+command = "echo b>> order.txt"
 
 [[hooks]]
 name = "third"
 on = "targets:done"
-command = "printf 3 >> order.txt"
+command = "echo c>> order.txt"
 "#,
     );
 
     fixture.sync().assert().success();
 
-    assert_eq!(fixture.hook_file("order.txt").as_deref(), Some("123"));
+    assert_eq!(fixture.hook_file("order.txt").as_deref(), Some("abc"));
 }
 
 #[test]
@@ -879,7 +889,7 @@ command = "exit 1"
 [[hooks]]
 name = "b"
 on = "targets:done"
-command = "printf ran > b.txt"
+command = "echo ran> b.txt"
 
 [[hooks]]
 name = "c"
@@ -933,7 +943,7 @@ fn sync_rejects_invalid_hooks_before_writing_anything() {
         let fixture = SyncFixture::new(
             &format!("sync-hook-invalid-{index}"),
             &format!(
-                "\n[[hooks]]\nname = \"bad\"\n{body}\n\n[[hooks]]\nname = \"good\"\non = \"targets:done\"\ncommand = \"printf ran > good.txt\"\n"
+                "\n[[hooks]]\nname = \"bad\"\n{body}\n\n[[hooks]]\nname = \"good\"\non = \"targets:done\"\ncommand = \"echo ran> good.txt\"\n"
             ),
         );
 
@@ -985,7 +995,7 @@ fn invalid_hooks_do_not_break_generate() {
 [[hooks]]
 name = "bad"
 on = "target:done"
-command = "printf ran > hook.txt"
+command = "echo ran> hook.txt"
 "#,
     );
     let output = fixture.workspace.join("generate-out");
@@ -1016,17 +1026,17 @@ fn sync_warns_about_hooks_that_reference_unknown_profiles_or_targets() {
 name = "typo-profile"
 on = "targets:done"
 filters = ["config:defualt"]
-command = "printf ran > profile.txt"
+command = "echo ran> profile.txt"
 
 [[hooks]]
 name = "typo-target"
 on = "target:kity:done"
-command = "printf ran > target.txt"
+command = "echo ran> target.txt"
 
 [[hooks]]
 name = "known"
 on = ["target:ghostty:done", "target:kitty:done"]
-command = "printf ran > known.txt"
+command = "echo ran> known.txt"
 "#,
     );
 
@@ -1061,13 +1071,13 @@ targets = ["kitty"]
 name = "either"
 on = "targets:done"
 filters = ["config:work", "config:default"]
-command = "printf ran > either.txt"
+command = "echo ran> either.txt"
 
 [[hooks]]
 name = "work-only"
 on = "targets:done"
 filters = ["config:work"]
-command = "printf ran > work.txt"
+command = "echo ran> work.txt"
 "##,
     );
 
@@ -1077,49 +1087,57 @@ command = "printf ran > work.txt"
     assert!(fixture.hook_file("work.txt").is_none());
 }
 
+/// Writes the `CHROMASYNC_*` variables to `env.txt` as `NAME=value` lines.
+#[cfg(unix)]
+const DUMP_ENV_COMMAND: &str = "env | grep ^CHROMASYNC_ > env.txt";
+#[cfg(windows)]
+const DUMP_ENV_COMMAND: &str = "set CHROMASYNC_> env.txt";
+
 #[test]
 fn sync_hooks_receive_context_environment() {
     let fixture = SyncFixture::new(
         "sync-hook-env",
-        r#"
+        &format!(
+            r#"
 [[hooks]]
 name = "env"
 on = "targets:done"
-command = """
-printf '%s' "$CHROMASYNC_PROFILE" > profile.txt
-printf '%s' "$CHROMASYNC_MODE" > mode.txt
-printf '%s' "$CHROMASYNC_CONFIG_DIR" > config-dir.txt
-printf '%s' "$CHROMASYNC_TARGETS" > targets.txt
-printf '%s' "$CHROMASYNC_ARTIFACTS" > artifacts.txt
-printf '%s' "$CHROMASYNC_CHANGED_ARTIFACTS" > changed.txt
-"""
-"#,
+command = '{DUMP_ENV_COMMAND}'
+"#
+        ),
     );
     let kitty = fixture.output_dir.join("kitty.conf");
+    let hook_env = |name: &str| {
+        fs::read_to_string(fixture.config_root.join("env.txt"))
+            .expect("hook should write its environment")
+            .lines()
+            .find_map(|line| line.strip_prefix(&format!("CHROMASYNC_{name}=")))
+            .map(str::to_owned)
+    };
 
     fixture.sync().args(["--mode", "light"]).assert().success();
 
-    assert_eq!(fixture.hook_file("profile.txt").as_deref(), Some("default"));
-    assert_eq!(fixture.hook_file("mode.txt").as_deref(), Some("light"));
+    assert_eq!(hook_env("PROFILE").as_deref(), Some("default"));
+    assert_eq!(hook_env("MODE").as_deref(), Some("light"));
     assert_eq!(
-        fixture.hook_file("config-dir.txt").map(PathBuf::from),
+        hook_env("CONFIG_DIR").map(PathBuf::from),
         Some(fixture.config_root.clone())
     );
-    assert_eq!(fixture.hook_file("targets.txt").as_deref(), Some("kitty"));
+    assert_eq!(hook_env("TARGETS").as_deref(), Some("kitty"));
     assert_eq!(
-        fixture.hook_file("artifacts.txt").map(PathBuf::from),
+        hook_env("ARTIFACTS").map(PathBuf::from),
         Some(kitty.clone())
     );
     assert_eq!(
-        fixture.hook_file("changed.txt").map(PathBuf::from),
+        hook_env("CHANGED_ARTIFACTS").map(PathBuf::from),
         Some(kitty)
     );
 
     fixture.sync().args(["--mode", "light"]).assert().success();
 
     assert_eq!(
-        fixture.hook_file("changed.txt").as_deref(),
-        Some(""),
+        hook_env("CHANGED_ARTIFACTS").unwrap_or_default(),
+        "",
         "an identical rerun should report no changed artifacts"
     );
 }
@@ -1132,17 +1150,17 @@ fn sync_changed_events_fire_only_when_content_changes() {
 [[hooks]]
 name = "done"
 on = "targets:done"
-command = "printf x >> done.txt"
+command = "echo x>> done.txt"
 
 [[hooks]]
 name = "changed"
 on = ["targets:changed"]
-command = "printf x >> changed.txt"
+command = "echo x>> changed.txt"
 
 [[hooks]]
 name = "kitty-changed"
 on = "target:kitty:changed"
-command = "printf x >> kitty-changed.txt"
+command = "echo x>> kitty-changed.txt"
 "#,
     );
     let kitty = fixture.output_dir.join("kitty.conf");
@@ -1188,7 +1206,7 @@ fn sync_hook_output_goes_to_stderr() {
 [[hooks]]
 name = "chatty"
 on = "targets:done"
-command = "echo from-hook-stdout; echo from-hook-stderr >&2"
+command = "echo from-hook-stdout && echo from-hook-stderr>&2"
 "#,
     );
 
@@ -1214,7 +1232,7 @@ fn sync_no_hooks_skips_validation_and_execution() {
 [[hooks]]
 name = "runs"
 on = "targets:done"
-command = "printf ran > ran.txt"
+command = "echo ran> ran.txt"
 
 [[hooks]]
 name = "broken"
@@ -1239,7 +1257,7 @@ fn hooks_do_not_run_for_generate_or_batch() {
 [[hooks]]
 name = "sync-only"
 on = ["targets:done", "targets:changed"]
-command = "printf ran > ran.txt"
+command = "echo ran> ran.txt"
 "#,
     );
     let generate_output = fixture.workspace.join("generate-out");
@@ -1292,7 +1310,6 @@ output = "batch-out"
 /// Run the built binary directly, with stdout and stderr captured through
 /// pipes that are read to EOF, the way `$(chromasync sync 2>&1)` or a
 /// launcher using `Command::output` would.
-#[cfg(unix)]
 fn run_with_piped_output(fixture: &SyncFixture, args: &[&str]) -> (std::process::Output, Duration) {
     use std::process::{Command as ProcessCommand, Stdio};
 
@@ -1310,17 +1327,27 @@ fn run_with_piped_output(fixture: &SyncFixture, args: &[&str]) -> (std::process:
     (output, started.elapsed())
 }
 
+/// Prints `from-hook`, leaves a process running for about 20 seconds, and
+/// records that it was started in `sleeper.pid`.
 #[cfg(unix)]
+const START_SLEEPER_COMMAND: &str = "echo from-hook; sleep 20 & echo $! > sleeper.pid";
+// cmd cannot report the PID; the sleeper runs outside the workspace so that the
+// workspace can still be removed, and ends on its own.
+#[cfg(windows)]
+const START_SLEEPER_COMMAND: &str = r#"echo from-hook&& start "" /B /D "%SystemRoot%" ping -n 20 127.0.0.1&& echo started> sleeper.pid"#;
+
 #[test]
 fn sync_does_not_wait_for_background_processes_started_by_hooks() {
     let fixture = SyncFixture::new(
         "sync-hook-background",
-        r#"
+        &format!(
+            r#"
 [[hooks]]
 name = "daemon"
 on = "targets:done"
-command = "echo from-hook; sleep 20 & echo $! > sleeper.pid"
-"#,
+command = '{START_SLEEPER_COMMAND}'
+"#
+        ),
     );
 
     // Both pipes are read to EOF, so a sleeper that inherited either of them
@@ -1328,7 +1355,9 @@ command = "echo from-hook; sleep 20 & echo $! > sleeper.pid"
     let (output, elapsed) = run_with_piped_output(&fixture, &["sync"]);
 
     let pid = fixture.hook_file("sleeper.pid");
-    if let Some(pid) = &pid {
+    if cfg!(unix)
+        && let Some(pid) = &pid
+    {
         let _ = std::process::Command::new("kill").arg(pid.trim()).status();
     }
 
@@ -1350,7 +1379,6 @@ command = "echo from-hook; sleep 20 & echo $! > sleeper.pid"
 
 /// Run the built binary with a stdout pipe whose read end is already closed,
 /// so the first write to stdout fails with `EPIPE`.
-#[cfg(unix)]
 fn run_with_closed_stdout(workspace: &Path, args: &[&str]) -> std::process::Output {
     use std::process::{Command as ProcessCommand, Stdio};
 
@@ -1369,7 +1397,6 @@ fn run_with_closed_stdout(workspace: &Path, args: &[&str]) -> std::process::Outp
         .expect("chromasync should run")
 }
 
-#[cfg(unix)]
 #[test]
 fn closed_stdout_does_not_stop_sync_or_its_hooks() {
     let fixture = SyncFixture::new(
@@ -1378,7 +1405,7 @@ fn closed_stdout_does_not_stop_sync_or_its_hooks() {
 [[hooks]]
 name = "done"
 on = "targets:done"
-command = "printf ran > ran.txt"
+command = "echo ran> ran.txt"
 "#,
     );
 
@@ -1422,12 +1449,12 @@ fn unforced_sync_reruns_succeed_and_fire_changed_hooks_only_on_change() {
 [[hooks]]
 name = "done"
 on = "targets:done"
-command = "printf x >> done.txt"
+command = "echo x>> done.txt"
 
 [[hooks]]
 name = "changed"
 on = "targets:changed"
-command = "printf x >> changed.txt"
+command = "echo x>> changed.txt"
 "#,
     );
 
@@ -1459,7 +1486,7 @@ fn sync_hook_names_events_and_filters_are_trimmed() {
 name = " padded "
 on = "target:kitty :done"
 filters = ["config:default "]
-command = "printf ran > ran.txt"
+command = "echo ran> ran.txt"
 "#,
     );
 
@@ -1531,7 +1558,12 @@ command = "true"
     );
     assert_eq!(content.matches("[[targets]]").count(), 1, "{content}");
     assert!(!content.contains("/old/gtk"), "{content}");
-    assert!(content.contains(&format!("output_dir = \"{}\"", outdir.display())));
+    let config: toml::Table = content.parse().expect("config should stay valid TOML");
+    assert_eq!(
+        config["targets"][0]["output_dir"].as_str(),
+        outdir.to_str(),
+        "{content}"
+    );
     assert!(content.contains("source = \"targets/gtk.toml\""));
     assert!(content.contains("overwrite = true"));
 
@@ -1976,7 +2008,7 @@ output = "wallpaper-output"
         "wallpaper-output/style.css",
         "wallpaper-output/foot.ini",
     ] {
-        let path = batch_dir.join(relative);
+        let path = batch_dir.join(PathBuf::from_iter(relative.split('/')));
         assert!(
             stdout.contains(path.to_str().expect("output path should be utf-8")),
             "expected batch output to mention '{}', got:\n{stdout}",
@@ -2105,8 +2137,8 @@ fn pack_info_lists_templates_and_targets_from_pack() {
 fn templates_and_targets_include_pack_assets() {
     let workspace = temp_dir_path("pack-asset-listing");
     let pack_dir = write_pack_fixture(&workspace, "aurora", "aurora", "aurora_preview");
-    let template_path = pack_dir.join("templates/aurora-dark.toml");
-    let target_path = pack_dir.join("targets/aurora_preview.toml");
+    let template_path = pack_dir.join("templates").join("aurora-dark.toml");
+    let target_path = pack_dir.join("targets").join("aurora_preview.toml");
 
     let mut templates = isolated_command(&workspace);
     templates.arg("templates");

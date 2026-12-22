@@ -38,6 +38,7 @@ fn additional_targets_preserve_readable_colors_and_native_formats() {
         "limine",
         "steam",
         "vim",
+        "windows-terminal",
     ]
     .map(str::to_owned);
 
@@ -168,6 +169,43 @@ fn additional_targets_preserve_readable_colors_and_native_formats() {
                     &css["--chromasync-accent-fg"],
                     &css["--chromasync-accent"],
                     "Steam primary buttons",
+                );
+
+                let terminal: serde_json::Value =
+                    serde_json::from_str(content("windows-terminal", "chromasync.json")).unwrap();
+                let scheme = terminal["schemes"][0].as_object().unwrap();
+                // Windows Terminal drops a scheme that lacks a name or any of
+                // the 16 palette entries.
+                assert_eq!(scheme["name"], "Chromasync");
+                for color in [
+                    "foreground",
+                    "red",
+                    "green",
+                    "yellow",
+                    "blue",
+                    "purple",
+                    "cyan",
+                    "white",
+                    "brightBlack",
+                    "brightRed",
+                    "brightGreen",
+                    "brightYellow",
+                    "brightBlue",
+                    "brightPurple",
+                    "brightCyan",
+                    "brightWhite",
+                ] {
+                    readable(
+                        scheme[color].as_str().unwrap(),
+                        scheme["background"].as_str().unwrap(),
+                        "Windows Terminal text",
+                    );
+                }
+                assert!(scheme.contains_key("black"));
+                readable(
+                    scheme["foreground"].as_str().unwrap(),
+                    scheme["selectionBackground"].as_str().unwrap(),
+                    "Windows Terminal selection",
                 );
 
                 let vim = content("vim", "chromasync.vim");

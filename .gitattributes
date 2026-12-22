@@ -1,0 +1,3 @@
+# Templates, targets, and test fixtures are embedded or compared byte for byte,
+# so check text files out with LF on every platform.
+* text=auto eol=lf

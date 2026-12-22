@@ -5,8 +5,10 @@ use std::{
     str::FromStr,
 };
 
-use chromasync_types::{ChromaStrategy, ContrastStrategy};
-use directories::ProjectDirs;
+use chromasync_types::{
+    ChromaStrategy, ContrastStrategy,
+    dirs::{home_dir, user_config_dir},
+};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -15,7 +17,8 @@ use crate::CoreError;
 /// Defines sync profiles and records where each configured target writes its
 /// generated artifacts.
 ///
-/// Stored at `~/.config/chromasync/config.toml` (see [`config_file_path`]).
+/// Stored at `~/.config/chromasync/config.toml` on Linux (see
+/// [`config_file_path`]).
 /// Consumed by the CLI `generate`, `wallpaper`, `batch`, and `sync` commands so
 /// that a configured target writes to its recorded directory instead of the
 /// generic `--output` fallback.
@@ -389,14 +392,9 @@ pub struct InstallSummary {
 
 const CONFIG_HEADER: &str = "# Managed by `chromasync target install`. Records where each installed target writes its generated artifacts.\n";
 
-/// Resolve the user config directory (`~/.config/chromasync` on Linux).
-fn project_dirs() -> Option<ProjectDirs> {
-    ProjectDirs::from("io", "chromasync", "chromasync")
-}
-
 /// Path to the managed chromasync config file, if a user config directory can be located.
 pub fn config_file_path() -> Option<PathBuf> {
-    project_dirs().map(|dirs| dirs.config_dir().join("config.toml"))
+    user_config_dir().map(|dir| dir.join("config.toml"))
 }
 
 impl ChromasyncConfig {
@@ -699,6 +697,7 @@ fn record_installed_target(path: &Path, entry: &ConfigTarget) -> Result<(), Core
 
 /// Expand a leading `~` or `~/` to the user's home directory.
 ///
+/// On Windows `~\` works too, and the expanded path uses native separators.
 /// Paths without a leading tilde are returned unchanged. When the home
 /// directory cannot be determined, the original path is returned as a fallback.
 pub fn expand_tilde(path: &Path) -> PathBuf {
@@ -708,17 +707,18 @@ pub fn expand_tilde(path: &Path) -> PathBuf {
         return home_dir().unwrap_or_else(|| path.to_path_buf());
     }
 
-    if let Some(rest) = lossy.strip_prefix("~/")
-        && let Some(home) = home_dir()
+    if let Some(rest) = lossy.strip_prefix('~')
+        && rest.starts_with(std::path::is_separator)
+        && let Some(mut expanded) = home_dir()
     {
-        return home.join(rest);
+        expanded.extend(
+            rest.split(std::path::is_separator)
+                .filter(|segment| !segment.is_empty()),
+        );
+        return expanded;
     }
 
     path.to_path_buf()
-}
-
-fn home_dir() -> Option<PathBuf> {
-    directories::BaseDirs::new().map(|base| base.home_dir().to_path_buf())
 }
 
 fn default_output_dir() -> PathBuf {
@@ -737,6 +737,31 @@ mod tests {
 
         assert_eq!(dir, PathBuf::from("fallback"));
         assert!(!force);
+    }
+
+    #[test]
+    fn expand_tilde_only_expands_a_leading_home_segment() {
+        let home = home_dir().expect("home directory should be known");
+
+        assert_eq!(expand_tilde(Path::new("~")), home);
+        assert_eq!(
+            expand_tilde(Path::new("~/.config/kitty")).as_os_str(),
+            home.join(".config").join("kitty").as_os_str()
+        );
+        for unchanged in ["~user/kitty", "a/~/kitty"] {
+            assert_eq!(expand_tilde(Path::new(unchanged)), Path::new(unchanged));
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn expand_tilde_accepts_backslashes_on_windows() {
+        let home = home_dir().expect("home directory should be known");
+
+        assert_eq!(
+            expand_tilde(Path::new(r"~\AppData\Roaming")).as_os_str(),
+            home.join("AppData").join("Roaming").as_os_str()
+        );
     }
 
     #[test]

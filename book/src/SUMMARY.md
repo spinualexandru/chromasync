@@ -16,6 +16,7 @@
 - [Preview](guides/preview.md)
 - [Tokens](guides/tokens.md)
 - [MCP Server](guides/mcp.md)
+- [Windows](guides/windows.md)
 
 # Reference
 

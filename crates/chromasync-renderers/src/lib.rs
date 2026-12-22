@@ -11,7 +11,7 @@ pub use crate::registry::{
     TargetSource, TargetSpec, parse_target_file, user_targets_dir,
 };
 
-pub const BUILTIN_TARGETS: [RenderTarget; 26] = [
+pub const BUILTIN_TARGETS: [RenderTarget; 27] = [
     RenderTarget::Alacritty,
     RenderTarget::Chromium,
     RenderTarget::Claude,
@@ -37,10 +37,11 @@ pub const BUILTIN_TARGETS: [RenderTarget; 26] = [
     RenderTarget::Vim,
     RenderTarget::VsCode,
     RenderTarget::VsCodeInsiders,
+    RenderTarget::WindowsTerminal,
     RenderTarget::Zed,
 ];
 
-pub(crate) const BUILTIN_DECLARATIVE_TARGETS: [(&str, &str, &str); 25] = [
+pub(crate) const BUILTIN_DECLARATIVE_TARGETS: [(&str, &str, &str); 26] = [
     (
         "chromium",
         "chromium.toml",
@@ -160,6 +161,11 @@ pub(crate) const BUILTIN_DECLARATIVE_TARGETS: [(&str, &str, &str); 25] = [
         "vscode-insiders",
         "vscode-insiders.toml",
         include_str!("../builtin-targets/vscode-insiders.toml"),
+    ),
+    (
+        "windows-terminal",
+        "windows-terminal.toml",
+        include_str!("../builtin-targets/windows-terminal.toml"),
     ),
     (
         "zed",

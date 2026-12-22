@@ -9,4 +9,5 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
+directories.workspace = true
 serde.workspace = true

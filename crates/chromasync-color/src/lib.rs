@@ -1272,8 +1272,40 @@ mod tests {
     fn assert_regression_fixture(seed: &str, mode: ThemeMode, expected: &str) {
         let palette =
             generate_palette(seed, mode, ChromaStrategy::Normal).expect("palette should generate");
-        let actual = serde_json::to_string_pretty(&palette).expect("palette should serialize");
+        let actual = serde_json::to_value(&palette).expect("palette should serialize");
+        let expected = serde_json::from_str(expected).expect("fixture should parse");
 
-        assert_eq!(actual, expected.trim());
+        assert_json_matches("palette", &actual, &expected);
+    }
+
+    /// Compare JSON exactly, except that floats may differ by rounding: the
+    /// platform's math library decides the last bits of hues and chromas.
+    fn assert_json_matches(path: &str, actual: &serde_json::Value, expected: &serde_json::Value) {
+        use serde_json::Value;
+
+        match (actual, expected) {
+            (Value::Object(actual), Value::Object(expected)) => {
+                assert!(actual.keys().eq(expected.keys()), "{path}: keys differ");
+                for (key, value) in actual {
+                    assert_json_matches(&format!("{path}.{key}"), value, &expected[key]);
+                }
+            }
+            (Value::Array(actual), Value::Array(expected)) => {
+                assert_eq!(actual.len(), expected.len(), "{path}: lengths differ");
+                for (index, (actual, expected)) in actual.iter().zip(expected).enumerate() {
+                    assert_json_matches(&format!("{path}[{index}]"), actual, expected);
+                }
+            }
+            (Value::Number(actual), Value::Number(expected)) if expected.is_f64() => {
+                let (actual, expected) = (actual.as_f64(), expected.as_f64());
+                assert!(
+                    actual.zip(expected).is_some_and(
+                        |(left, right)| (left - right).abs() <= 1e-6 * right.abs().max(1.0)
+                    ),
+                    "{path}: {actual:?} != {expected:?}"
+                );
+            }
+            _ => assert_eq!(actual, expected, "{path}"),
+        }
     }
 }
